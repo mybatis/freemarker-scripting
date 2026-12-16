@@ -160,7 +160,8 @@ class FreeMarkerLanguageDriverConfigTest {
 
   private static class ThrowingFreeMarkerLanguageDriver extends FreeMarkerLanguageDriver {
     @Override
-    protected SqlSource createSqlSource(Configuration configuration, String scriptText, ParamNameResolver paramNameResolver) throws IOException {
+    protected SqlSource createSqlSource(Configuration configuration, String scriptText,
+        ParamNameResolver paramNameResolver) throws IOException {
       throw new IOException("boom");
     }
   }
