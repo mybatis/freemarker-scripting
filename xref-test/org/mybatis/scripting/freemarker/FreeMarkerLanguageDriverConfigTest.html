@@ -29,9 +29,9 @@
 <a class="jxr_linenumber" name="L21" href="#L21">21</a>  <strong class="jxr_keyword">import</strong> javax.xml.parsers.DocumentBuilderFactory;
 <a class="jxr_linenumber" name="L22" href="#L22">22</a>  <strong class="jxr_keyword">import</strong> javax.xml.parsers.ParserConfigurationException;
 <a class="jxr_linenumber" name="L23" href="#L23">23</a>  
-<a class="jxr_linenumber" name="L24" href="#L24">24</a>  <strong class="jxr_keyword">import</strong> mockit.Expectations;
-<a class="jxr_linenumber" name="L25" href="#L25">25</a>  
-<a class="jxr_linenumber" name="L26" href="#L26">26</a>  <strong class="jxr_keyword">import</strong> org.apache.ibatis.parsing.XNode;
+<a class="jxr_linenumber" name="L24" href="#L24">24</a>  <strong class="jxr_keyword">import</strong> org.apache.ibatis.mapping.SqlSource;
+<a class="jxr_linenumber" name="L25" href="#L25">25</a>  <strong class="jxr_keyword">import</strong> org.apache.ibatis.parsing.XNode;
+<a class="jxr_linenumber" name="L26" href="#L26">26</a>  <strong class="jxr_keyword">import</strong> org.apache.ibatis.reflection.ParamNameResolver;
 <a class="jxr_linenumber" name="L27" href="#L27">27</a>  <strong class="jxr_keyword">import</strong> org.apache.ibatis.session.Configuration;
 <a class="jxr_linenumber" name="L28" href="#L28">28</a>  <strong class="jxr_keyword">import</strong> org.junit.jupiter.api.AfterEach;
 <a class="jxr_linenumber" name="L29" href="#L29">29</a>  <strong class="jxr_keyword">import</strong> org.junit.jupiter.api.Assertions;
@@ -149,36 +149,32 @@
 <a class="jxr_linenumber" name="L141" href="#L141">141</a> 
 <a class="jxr_linenumber" name="L142" href="#L142">142</a>   @Test
 <a class="jxr_linenumber" name="L143" href="#L143">143</a>   <strong class="jxr_keyword">void</strong> createSqlSourceXNodeException() <strong class="jxr_keyword">throws</strong> DOMException, ParserConfigurationException, IOException {
-<a class="jxr_linenumber" name="L144" href="#L144">144</a>     FreeMarkerLanguageDriver driver = <strong class="jxr_keyword">new</strong> FreeMarkerLanguageDriver();
+<a class="jxr_linenumber" name="L144" href="#L144">144</a>     FreeMarkerLanguageDriver driver = <strong class="jxr_keyword">new</strong> ThrowingFreeMarkerLanguageDriver();
 <a class="jxr_linenumber" name="L145" href="#L145">145</a> 
 <a class="jxr_linenumber" name="L146" href="#L146">146</a>     XNode node = <strong class="jxr_keyword">new</strong> XNode(<strong class="jxr_keyword">null</strong>,
 <a class="jxr_linenumber" name="L147" href="#L147">147</a>         DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument().createElement(<span class="jxr_string">"script"</span>), <strong class="jxr_keyword">null</strong>);
 <a class="jxr_linenumber" name="L148" href="#L148">148</a> 
 <a class="jxr_linenumber" name="L149" href="#L149">149</a>     node.getNode().setTextContent(<span class="jxr_string">"invalid template"</span>);
 <a class="jxr_linenumber" name="L150" href="#L150">150</a> 
-<a class="jxr_linenumber" name="L151" href="#L151">151</a>     <strong class="jxr_keyword">new</strong> Expectations(driver) {
-<a class="jxr_linenumber" name="L152" href="#L152">152</a>       {
-<a class="jxr_linenumber" name="L153" href="#L153">153</a>         driver.createSqlSource((Configuration) any, <span class="jxr_string">"invalid template"</span>);
-<a class="jxr_linenumber" name="L154" href="#L154">154</a>         result = <strong class="jxr_keyword">new</strong> IOException(<span class="jxr_string">"boom"</span>);
-<a class="jxr_linenumber" name="L155" href="#L155">155</a>       }
-<a class="jxr_linenumber" name="L156" href="#L156">156</a>     };
-<a class="jxr_linenumber" name="L157" href="#L157">157</a>     Assertions.assertThrows(RuntimeException.<strong class="jxr_keyword">class</strong>, () -&gt; driver.createSqlSource(<strong class="jxr_keyword">null</strong>, node, Object.<strong class="jxr_keyword">class</strong>));
-<a class="jxr_linenumber" name="L158" href="#L158">158</a>   }
-<a class="jxr_linenumber" name="L159" href="#L159">159</a> 
-<a class="jxr_linenumber" name="L160" href="#L160">160</a>   @Test
-<a class="jxr_linenumber" name="L161" href="#L161">161</a>   <strong class="jxr_keyword">void</strong> createSqlSourceStringException() <strong class="jxr_keyword">throws</strong> IOException {
-<a class="jxr_linenumber" name="L162" href="#L162">162</a>     FreeMarkerLanguageDriver driver = <strong class="jxr_keyword">new</strong> FreeMarkerLanguageDriver();
-<a class="jxr_linenumber" name="L163" href="#L163">163</a>     <strong class="jxr_keyword">new</strong> Expectations(driver) {
-<a class="jxr_linenumber" name="L164" href="#L164">164</a>       {
-<a class="jxr_linenumber" name="L165" href="#L165">165</a>         driver.createSqlSource((Configuration) any, <span class="jxr_string">"invalid template"</span>);
-<a class="jxr_linenumber" name="L166" href="#L166">166</a>         result = <strong class="jxr_keyword">new</strong> IOException(<span class="jxr_string">"boom"</span>);
-<a class="jxr_linenumber" name="L167" href="#L167">167</a>       }
-<a class="jxr_linenumber" name="L168" href="#L168">168</a>     };
-<a class="jxr_linenumber" name="L169" href="#L169">169</a>     Assertions.assertThrows(RuntimeException.<strong class="jxr_keyword">class</strong>,
-<a class="jxr_linenumber" name="L170" href="#L170">170</a>         () -&gt; driver.createSqlSource(<strong class="jxr_keyword">null</strong>, <span class="jxr_string">"invalid template"</span>, Object.<strong class="jxr_keyword">class</strong>));
-<a class="jxr_linenumber" name="L171" href="#L171">171</a>   }
-<a class="jxr_linenumber" name="L172" href="#L172">172</a> 
-<a class="jxr_linenumber" name="L173" href="#L173">173</a> }
+<a class="jxr_linenumber" name="L151" href="#L151">151</a>     Assertions.assertThrows(RuntimeException.<strong class="jxr_keyword">class</strong>, () -&gt; driver.createSqlSource(<strong class="jxr_keyword">null</strong>, node, Object.<strong class="jxr_keyword">class</strong>));
+<a class="jxr_linenumber" name="L152" href="#L152">152</a>   }
+<a class="jxr_linenumber" name="L153" href="#L153">153</a> 
+<a class="jxr_linenumber" name="L154" href="#L154">154</a>   @Test
+<a class="jxr_linenumber" name="L155" href="#L155">155</a>   <strong class="jxr_keyword">void</strong> createSqlSourceStringException() <strong class="jxr_keyword">throws</strong> IOException {
+<a class="jxr_linenumber" name="L156" href="#L156">156</a>     FreeMarkerLanguageDriver driver = <strong class="jxr_keyword">new</strong> ThrowingFreeMarkerLanguageDriver();
+<a class="jxr_linenumber" name="L157" href="#L157">157</a>     Assertions.assertThrows(RuntimeException.<strong class="jxr_keyword">class</strong>,
+<a class="jxr_linenumber" name="L158" href="#L158">158</a>         () -&gt; driver.createSqlSource(<strong class="jxr_keyword">null</strong>, <span class="jxr_string">"invalid template"</span>, Object.<strong class="jxr_keyword">class</strong>));
+<a class="jxr_linenumber" name="L159" href="#L159">159</a>   }
+<a class="jxr_linenumber" name="L160" href="#L160">160</a> 
+<a class="jxr_linenumber" name="L161" href="#L161">161</a>   <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">class</strong> ThrowingFreeMarkerLanguageDriver <strong class="jxr_keyword">extends</strong> FreeMarkerLanguageDriver {
+<a class="jxr_linenumber" name="L162" href="#L162">162</a>     @Override
+<a class="jxr_linenumber" name="L163" href="#L163">163</a>     <strong class="jxr_keyword">protected</strong> SqlSource createSqlSource(Configuration configuration, String scriptText,
+<a class="jxr_linenumber" name="L164" href="#L164">164</a>         ParamNameResolver paramNameResolver) <strong class="jxr_keyword">throws</strong> IOException {
+<a class="jxr_linenumber" name="L165" href="#L165">165</a>       <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> IOException(<span class="jxr_string">"boom"</span>);
+<a class="jxr_linenumber" name="L166" href="#L166">166</a>     }
+<a class="jxr_linenumber" name="L167" href="#L167">167</a>   }
+<a class="jxr_linenumber" name="L168" href="#L168">168</a> 
+<a class="jxr_linenumber" name="L169" href="#L169">169</a> }
 </pre>
 <hr/>
 <div id="footer">© 2015–2026 <a href="https://www.mybatis.org/">MyBatis.org</a></div>
