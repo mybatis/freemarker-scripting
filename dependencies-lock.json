@@ -135,5 +135,13 @@
     "type" : "jar",
     "optional" : false,
     "integrity" : "sha512:U5KI+gyWzqdQ0RKT2+1MViYwWHqnzYi792rQQ5DRxAY2UG2kj6pkUwkMfpuqa2kLn73tVafitKkVR+7qAR+XGg=="
+  }, {
+    "groupId" : "org.slf4j",
+    "artifactId" : "slf4j-simple",
+    "version" : "2.0.20",
+    "scope" : "test",
+    "type" : "jar",
+    "optional" : false,
+    "integrity" : "sha512:0A1SgC2rZd6G7k6ejFBJYwLRX1ntjfnu7ettMjzGVPa3xbYRnLX3Bpt0S+HcV3zmf4XQp9rFuzNH4Ag1bQ7GGg=="
   } ]
 }
